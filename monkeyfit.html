@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONKEYFIT — Summer Arc</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --cyan: #00f5d4;
+    --amber: #f5a623;
+    --red: #e63946;
+    --purple: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --card: #14141e;
+    --border: #1e1e2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,245,212,0.4);
+  }
+
+  .logo span { color: var(--text); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,166,35,0.12);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--amber);
+  }
+
+  .level-badge {
+    background: rgba(0,245,212,0.1);
+    border: 1px solid rgba(0,245,212,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 24px 16px 100px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── XP BAR ── */
+  .xp-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .xp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 10px;
+  }
+
+  .xp-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .xp-count {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .xp-count span { color: var(--cyan); font-weight: 700; }
+
+  .xp-bar-track {
+    background: var(--bg3);
+    border-radius: 10px;
+    height: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .xp-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #00c9a7, #00f5d4);
+    box-shadow: 0 0 12px rgba(0,245,212,0.5);
+    transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    position: relative;
+  }
+
+  .xp-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 40px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25));
+    border-radius: 10px;
+  }
+
+  /* ── TODAY CARD ── */
+  .today-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .day-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .day-pill.workout {
+    background: rgba(0,245,212,0.12);
+    color: var(--cyan);
+    border: 1px solid rgba(0,245,212,0.25);
+  }
+
+  .day-pill.rest {
+    background: rgba(107,107,138,0.15);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ── QUEST CARD ── */
+  .quest-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .quest-card:hover { border-color: rgba(0,245,212,0.2); background: #16162000; }
+  .quest-card:hover { background: #16161f; }
+
+  .quest-card.done {
+    border-color: rgba(0,245,212,0.15);
+    background: rgba(0,245,212,0.04);
+    opacity: 0.75;
+  }
+
+  .quest-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .quest-card.done .quest-check {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(0,245,212,0.4);
+  }
+
+  .quest-body { flex: 1; }
+
+  .quest-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    transition: color 0.2s;
+  }
+
+  .quest-card.done .quest-name {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .quest-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .quest-xp {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber);
+    background: rgba(245,166,35,0.1);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 8px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .quest-section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quest-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── REST DAY ── */
+  .rest-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .rest-icon { font-size: 48px; margin-bottom: 12px; }
+
+  .rest-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .rest-card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  /* ── NUTRITION VIEW ── */
+  .meal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  .meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .meal-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meal-done-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .meal-done-btn.done {
+    background: rgba(0,245,212,0.1);
+    border-color: rgba(0,245,212,0.3);
+    color: var(--cyan);
+  }
+
+  .meal-foods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .food-tag {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .food-tag.checked {
+    background: rgba(0,245,212,0.1);
+    border-color: rgba(0,245,212,0.3);
+    color: var(--cyan);
+  }
+
+  .water-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  .water-label {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .water-cups {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .water-cup {
+    font-size: 22px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    filter: grayscale(1) opacity(0.4);
+  }
+
+  .water-cup.filled {
+    filter: none;
+    transform: scale(1.05);
+  }
+
+  .water-goal { font-size: 12px; color: var(--muted); }
+  .water-goal span { color: var(--cyan); font-weight: 600; }
+
+  /* ── PROGRESS VIEW ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: var(--cyan);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.red { color: var(--red); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── REWARD TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(40px);
+    background: var(--bg2);
+    border: 1px solid var(--cyan);
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cyan);
+    box-shadow: 0 0 30px rgba(0,245,212,0.2);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── LEVEL UP ── */
+  .levelup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .levelup-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .levelup-box {
+    background: var(--card);
+    border: 2px solid var(--cyan);
+    border-radius: 24px;
+    padding: 40px 48px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(0,245,212,0.25);
+  }
+
+  .levelup-emoji { font-size: 56px; margin-bottom: 12px; }
+
+  .levelup-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(0,245,212,0.5);
+    margin-bottom: 6px;
+  }
+
+  .levelup-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  .levelup-close {
+    background: var(--cyan);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .levelup-close:hover { opacity: 0.85; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 12px;
+  }
+
+  .bnav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    transition: color 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .bnav-btn .icon { font-size: 20px; }
+  .bnav-btn.active { color: var(--cyan); }
+
+  /* ── MISC ── */
+  .tip-card {
+    background: rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #a78bfa;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .tip-card strong { color: #c4b5fd; }
+
+  .all-done-card {
+    background: rgba(0,245,212,0.06);
+    border: 1px solid rgba(0,245,212,0.2);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .all-done-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+
+  .all-done-card p { font-size: 13px; color: var(--muted); }
+
+  .progress-bar-mini {
+    background: var(--bg3);
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-bar-mini-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--cyan);
+    transition: width 0.5s ease;
+  }
+
+  .exercise-detail {
+    background: var(--bg3);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .expand-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .expand-btn:hover { color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MONKEY<span>FIT</span></div>
+  <div class="header-right">
+    <div class="streak-badge">🔥 <span id="streakCount">0</span> day streak</div>
+    <div class="level-badge">LVL <span id="levelDisplay">1</span></div>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="switchView('today')">Today</button>
+  <button class="nav-btn" onclick="switchView('nutrition')">Nutrition</button>
+  <button class="nav-btn" onclick="switchView('progress')">Progress</button>
+</nav>
+
+<main>
+
+  <!-- ── TODAY VIEW ── -->
+  <div id="view-today" class="view active">
+
+    <div class="xp-section">
+      <div class="xp-header">
+        <div class="xp-title">SUMMER ARC — XP</div>
+        <div class="xp-count"><span id="xpCurrent">0</span> / <span id="xpNext">200</span> XP</div>
+      </div>
+      <div class="xp-bar-track">
+        <div class="xp-bar-fill" id="xpBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="today-header">
+      <div class="section-title" id="todayTitle">TODAY'S QUESTS</div>
+      <div class="day-pill" id="dayPill">WORKOUT DAY</div>
+    </div>
+
+    <div id="questContainer"></div>
+
+  </div>
+
+  <!-- ── NUTRITION VIEW ── -->
+  <div id="view-nutrition" class="view">
+    <div class="today-header">
+      <div class="section-title">FUEL LOG</div>
+    </div>
+
+    <div class="tip-card">
+      <strong>Peanut butter is your protein source.</strong> Hit every meal window. The bread + PB combo keeps your calories up for muscle growth. Don't skip.
+    </div>
+
+    <div id="nutritionContainer"></div>
+
+    <div class="water-section">
+      <div class="water-label">💧 Water — 3L Goal</div>
+      <div class="water-cups" id="waterCups"></div>
+      <div class="water-goal">Tapped: <span id="waterCount">0</span> / 12 glasses (~250ml each = 3L)</div>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS VIEW ── -->
+  <div id="view-progress" class="view">
+    <div class="today-header">
+      <div class="section-title">YOUR STATS</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="statWorkouts">0</div>
+        <div class="stat-label">Workouts Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value amber" id="statXP">0</div>
+        <div class="stat-label">Total XP Earned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value red" id="statLevel">1</div>
+        <div class="stat-label">Current Level</div>
+      </div>
+    </div>
+
+    <div class="quest-section-label">WORKOUT SCHEDULE</div>
+
+    <div class="meal-card">
+      <div style="font-size:13px;line-height:1.8;color:var(--muted);">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:var(--cyan);font-weight:700;">MON / WED / FRI</span>
+          <span>Workout Days 💪</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--muted);">TUE / THU / SAT / SUN</span>
+          <span>Rest Days 😴</span>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;">
+          ⏱️ Rest <strong style="color:var(--text)">1–2 minutes</strong> between every set.
+        </div>
+      </div>
+    </div>
+
+    <div class="quest-section-label">EXERCISE GUIDE</div>
+
+    <div id="exerciseGuide"></div>
+
+    <div style="height:20px"></div>
+
+    <button onclick="if(confirm('Reset all progress?')){resetAll()}" style="width:100%;background:rgba(230,57,70,0.1);border:1px solid rgba(230,57,70,0.25);color:var(--red);font-family:'Inter',sans-serif;font-weight:600;font-size:13px;padding:12px;border-radius:10px;cursor:pointer;letter-spacing:0.5px;">
+      🗑️ Reset All Progress
+    </button>
+  </div>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Level Up Overlay -->
+<div class="levelup-overlay" id="levelupOverlay">
+  <div class="levelup-box">
+    <div class="levelup-emoji">⚡</div>
+    <div class="levelup-title">LEVEL UP!</div>
+    <div class="levelup-sub" id="levelupSub">You reached Level 2</div>
+    <button class="levelup-close" onclick="closeLevelUp()">LET'S GO →</button>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-today" onclick="switchView('today')">
+    <span class="icon">⚔️</span>TODAY
+  </button>
+  <button class="bnav-btn" id="bnav-nutrition" onclick="switchView('nutrition')">
+    <span class="icon">🥜</span>FUEL
+  </button>
+  <button class="bnav-btn" id="bnav-progress" onclick="switchView('progress')">
+    <span class="icon">📈</span>STATS
+  </button>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────
+
+const WORKOUT_DAYS = [1, 3, 5]; // Mon=1, Wed=3, Fri=5 (0=Sun)
+
+const EXERCISES = [
+  {
+    section: "UPPER BODY PULL 💪",
+    sectionDesc: "Veiny Arms & Wide Back",
+    exercises: [
+      {
+        id: "inv_rows", name: "Stone Counter Inverted Rows",
+        sets: 3, reps: "Max reps", xp: 30,
+        tip: "Feet flat on floor. Grip the stone edge tight. Pull your chest all the way to the counter. Go until failure each set."
+      },
+      {
+        id: "db_curls", name: "5kg Dumbbell Curls",
+        sets: 3, reps: "15 per arm", xp: 25,
+        tip: "Squeeze the handle HARD at the top of every rep. Slow the negative down. Feel the burn."
+      },
+      {
+        id: "grip_hold", name: "The Grip Hold",
+        sets: 2, reps: "Per arm, hold til it burns", xp: 20,
+        tip: "Hold the 5kg dumbbell out at 90°. Squeeze the handle as hard as you can. Hold until your forearm is on fire."
+      }
+    ]
+  },
+  {
+    section: "UPPER BODY PUSH 🫸",
+    sectionDesc: "Chest, Shoulders & Triceps",
+    exercises: [
+      {
+        id: "pushups", name: "Regular Push-Ups",
+        sets: 3, reps: "Max reps", xp: 30,
+        tip: "Body straight like a plank. Don't let your hips sag. Go until you literally can't push anymore."
+      },
+      {
+        id: "chair_dips", name: "Chair Dips",
+        sets: 3, reps: "10–15 reps", xp: 25,
+        tip: "Use the edge of a sturdy chair or the bed. Arms behind you, lower yourself slow, push back up. Tricep killer."
+      }
+    ]
+  },
+  {
+    section: "CORE 🔥",
+    sectionDesc: "Veiny & Toned Stomach",
+    exercises: [
+      {
+        id: "leg_raises", name: "Leg Raises",
+        sets: 3, reps: "12–15 reps", xp: 25,
+        tip: "Lie flat on your back. Keep legs straight and raise them to 90°. Lower slow — don't let them touch the ground."
+      },
+      {
+        id: "planks", name: "Planks",
+        sets: 3, reps: "30–45 seconds", xp: 20,
+        tip: "Forearms on the ground, top push-up position. Squeeze your stomach like you're about to get punched. Don't break form."
+      }
+    ]
+  }
+];
+
+const MEALS = [
+  {
+    id: "breakfast",
+    name: "🌅 Morning Breakfast",
+    foods: ["3x Brown Bread", "Peanut Butter", "1 Boiled/Fried Egg", "Large Water"],
+    xp: 20
+  },
+  {
+    id: "lunch",
+    name: "☀️ Lunch (~12 PM)",
+    foods: ["1x Brown Bread", "Peanut Butter", "Family Lunch", "Large Water"],
+    xp: 20
+  },
+  {
+    id: "dinner",
+    name: "🌙 Dinner",
+    foods: ["Family Dinner (varied nutrients)"],
+    xp: 20
+  },
+  {
+    id: "late",
+    name: "🌛 Late Evening",
+    foods: ["3x Brown Bread", "Peanut Butter", "Protein Shake (optional)"],
+    xp: 20
+  }
+];
+
+const XP_PER_LEVEL = [0, 200, 450, 750, 1100, 1500, 2000, 2600, 3300, 4100, 5000];
+const LEVEL_TITLES = ["Noob", "Grinder", "Gainz Machine", "Built Different", "Summer God", "Looksmaxxed", "Peak Human", "Monster", "Elite", "Omega", "GOD TIER"];
+
+// ──────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────
+
+function getToday() {
+  return new Date().toDateString();
+}
+
+function loadState() {
+  const raw = localStorage.getItem('monkeyfit_v2');
+  if (raw) return JSON.parse(raw);
+  return {
+    totalXP: 0,
+    level: 1,
+    streak: 0,
+    lastWorkoutDate: null,
+    lastDayDate: null,
+    workoutsCompleted: 0,
+    // Per-day keys: exercises_DATESTRING, meals_DATESTRING, water_DATESTRING
+  };
+}
+
+function saveState() {
+  localStorage.setItem('monkeyfit_v2', JSON.stringify(state));
+}
+
+let state = loadState();
+
+// ── DAILY RESET ──
+function checkDailyReset() {
+  const today = getToday();
+  if (state.lastDayDate !== today) {
+    // New day — only delete keys belonging to previous days, never today
+    const dayPrefixes = ['ex_', 'meal_', 'mealfoods_', 'water_'];
+    Object.keys(state).forEach(k => {
+      const isOldDayKey = dayPrefixes.some(p => k.startsWith(p) && !k.endsWith(today));
+      if (isOldDayKey) delete state[k];
+    });
+    state.lastDayDate = today;
+    saveState();
+  }
+}
+
+// Per-day helpers
+function getTodayExercises() {
+  const key = 'ex_' + getToday();
+  return state[key] || {};
+}
+
+function setExerciseDone(exId, done) {
+  const key = 'ex_' + getToday();
+  if (!state[key]) state[key] = {};
+  state[key][exId] = done;
+  saveState();
+}
+
+function getTodayMeals() {
+  const key = 'meal_' + getToday();
+  return state[key] || {};
+}
+
+function setMealDone(mealId, done) {
+  const key = 'meal_' + getToday();
+  if (!state[key]) state[key] = {};
+  state[key][mealId] = done;
+  saveState();
+}
+
+function getMealFoods(mealId) {
+  const key = 'mealfoods_' + getToday();
+  if (!state[key]) state[key] = {};
+  return state[key][mealId] || {};
+}
+
+function setMealFood(mealId, foodIdx, val) {
+  const key = 'mealfoods_' + getToday();
+  if (!state[key]) state[key] = {};
+  if (!state[key][mealId]) state[key][mealId] = {};
+  state[key][mealId][foodIdx] = val;
+  saveState();
+}
+
+function getWater() {
+  const key = 'water_' + getToday();
+  return state[key] || 0;
+}
+
+function setWater(val) {
+  const key = 'water_' + getToday();
+  state[key] = val;
+  saveState();
+}
+
+// ──────────────────────────────────────────────
+// XP & LEVEL
+// ──────────────────────────────────────────────
+
+function getLevelForXP(xp) {
+  let lvl = 1;
+  for (let i = 1; i < XP_PER_LEVEL.length; i++) {
+    if (xp >= XP_PER_LEVEL[i]) lvl = i + 1;
+    else break;
+  }
+  return Math.min(lvl, 11);
+}
+
+function getXPForNextLevel(lvl) {
+  if (lvl >= 11) return XP_PER_LEVEL[XP_PER_LEVEL.length - 1];
+  return XP_PER_LEVEL[lvl];
+}
+
+function getXPForCurrentLevel(lvl) {
+  return XP_PER_LEVEL[lvl - 1] || 0;
+}
+
+function addXP(amount, reason) {
+  const oldLevel = getLevelForXP(state.totalXP);
+  state.totalXP += amount;
+  const newLevel = getLevelForXP(state.totalXP);
+  state.level = newLevel;
+  saveState();
+  updateXPBar();
+  showToast(`+${amount} XP — ${reason}`, '⚡');
+  if (newLevel > oldLevel) {
+    setTimeout(() => showLevelUp(newLevel), 1000);
+  }
+}
+
+function updateXPBar() {
+  const lvl = state.level;
+  const xpBase = getXPForCurrentLevel(lvl);
+  const xpNext = getXPForNextLevel(lvl);
+  const xpIn = state.totalXP - xpBase;
+  const xpNeeded = xpNext - xpBase;
+  const pct = Math.min(100, (xpIn / xpNeeded) * 100);
+  document.getElementById('xpBar').style.width = pct + '%';
+  document.getElementById('xpCurrent').textContent = state.totalXP;
+  document.getElementById('xpNext').textContent = xpNext;
+  document.getElementById('levelDisplay').textContent = lvl;
+  document.getElementById('streakCount').textContent = state.streak;
+}
+
+// ──────────────────────────────────────────────
+// TOAST & LEVEL UP
+// ──────────────────────────────────────────────
+
+let toastTimer;
+function showToast(msg, icon = '✅') {
+  const t = document.getElementById('toast');
+  t.textContent = icon + ' ' + msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showLevelUp(lvl) {
+  document.getElementById('levelupSub').textContent = `You reached Level ${lvl} — ${LEVEL_TITLES[lvl - 1]}`;
+  document.getElementById('levelupOverlay').classList.add('show');
+}
+
+function closeLevelUp() {
+  document.getElementById('levelupOverlay').classList.remove('show');
+}
+
+// ──────────────────────────────────────────────
+// VIEWS
+// ──────────────────────────────────────────────
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelector(`[onclick="switchView('${name}')"].nav-btn`)?.classList.add('active');
+  document.getElementById('bnav-' + name)?.classList.add('active');
+  if (name === 'today') renderToday();
+  if (name === 'nutrition') renderNutrition();
+  if (name === 'progress') renderProgress();
+}
+
+// ──────────────────────────────────────────────
+// TODAY
+// ──────────────────────────────────────────────
+
+function isWorkoutDay() {
+  const day = new Date().getDay(); // 0=Sun, 1=Mon...
+  return WORKOUT_DAYS.includes(day);
+}
+
+function getDayName() {
+  return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+}
+
+function renderToday() {
+  updateXPBar();
+  const container = document.getElementById('questContainer');
+  const pill = document.getElementById('dayPill');
+  const title = document.getElementById('todayTitle');
+
+  const workout = isWorkoutDay();
+
+  if (workout) {
+    pill.textContent = getDayName().toUpperCase() + ' — WORKOUT 💪';
+    pill.className = 'day-pill workout';
+    title.textContent = "TODAY'S QUESTS";
+    renderWorkoutQuests(container);
+  } else {
+    pill.textContent = getDayName().toUpperCase() + ' — REST DAY';
+    pill.className = 'day-pill rest';
+    title.textContent = "REST DAY";
+    container.innerHTML = `
+      <div class="rest-card">
+        <div class="rest-icon">😴</div>
+        <h2>RECOVERY MODE</h2>
+        <p>Your muscles grow when you rest, not when you train.<br>Sleep good, eat your meals, drink your water.</p>
+      </div>
+      <div class="tip-card">
+        <strong>Looksmaxxing tip:</strong> Drink all 3L of water today. Stay off junk. Get sunlight. Your gains are being made right now.
+      </div>
+    `;
+  }
+}
+
+function renderWorkoutQuests(container) {
+  const doneSets = getTodayExercises();
+  container.innerHTML = '';
+
+  let allExercises = [];
+  EXERCISES.forEach(sec => sec.exercises.forEach(ex => allExercises.push(ex)));
+  const totalEx = allExercises.length;
+  const doneEx = allExercises.filter(ex => doneSets[ex.id]).length;
+
+  // Warm-up quest
+  const warmupDone = doneSets['warmup'];
+  container.innerHTML += `
+    <div class="quest-section-label">WARM UP</div>
+    <div class="quest-card ${warmupDone ? 'done' : ''}" onclick="toggleExercise('warmup', 10, 'Warm-up done')">
+      <div class="quest-check">${warmupDone ? '✓' : ''}</div>
+      <div class="quest-body">
+        <div class="quest-name">Warm-Up (5 min)</div>
+        <div class="quest-meta">Arm circles, neck rolls, light jumping jacks</div>
+      </div>
+      <div class="quest-xp">+10 XP</div>
+    </div>
+  `;
+
+  EXERCISES.forEach(sec => {
+    container.innerHTML += `<div class="quest-section-label">${sec.section} <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;">${sec.sectionDesc}</span></div>`;
+    sec.exercises.forEach(ex => {
+      const done = !!doneSets[ex.id];
+      const detailId = 'detail_' + ex.id;
+      container.innerHTML += `
+        <div class="quest-card ${done ? 'done' : ''}" id="qcard_${ex.id}" onclick="toggleExercise('${ex.id}', ${ex.xp}, '${ex.name}')">
+          <div class="quest-check">${done ? '✓' : ''}</div>
+          <div class="quest-body">
+            <div class="quest-name">${ex.name}</div>
+            <div class="quest-meta">${ex.sets} sets × ${ex.reps}</div>
+            <button class="expand-btn" onclick="event.stopPropagation(); toggleDetail('${detailId}')">HOW TO ▾</button>
+            <div class="exercise-detail" id="${detailId}" style="display:none;">${ex.tip}</div>
+          </div>
+          <div class="quest-xp">+${ex.xp} XP</div>
+        </div>
+      `;
+    });
+  });
+
+  if (doneEx === totalEx) {
+    container.innerHTML += `
+      <div class="all-done-card">
+        <h3>🏆 WORKOUT COMPLETE</h3>
+        <p>You went beast mode today. Rest well, grow bigger.</p>
+      </div>
+    `;
+  }
+}
+
+function toggleDetail(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleExercise(exId, xp, name) {
+  const doneSets = getTodayExercises();
+  const wasDone = !!doneSets[exId];
+  if (!wasDone) {
+    setExerciseDone(exId, true);
+    addXP(xp, name);
+    // Update streak
+    updateStreak();
+  } else {
+    setExerciseDone(exId, false);
+    state.totalXP = Math.max(0, state.totalXP - xp);
+    state.level = getLevelForXP(state.totalXP);
+    saveState();
+    updateXPBar();
+  }
+  renderToday();
+}
+
+function updateStreak() {
+  const today = getToday();
+
+  // Track unique daily workout completion to avoid double counting
+  const workoutKey = 'workout_complete_' + today;
+  const doneSets = getTodayExercises();
+  const allExerciseDone = EXERCISES.every(sec => sec.exercises.every(ex => doneSets[ex.id]));
+
+  if (allExerciseDone && !state[workoutKey]) {
+    state.workoutsCompleted++;
+    state[workoutKey] = true;
+    saveState();
+  } else if (!allExerciseDone && state[workoutKey]) {
+    state.workoutsCompleted = Math.max(0, state.workoutsCompleted - 1);
+    delete state[workoutKey];
+    saveState();
+  }
+
+  if (state.lastWorkoutDate !== today) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (state.lastWorkoutDate === yesterday.toDateString()) {
+      state.streak++;
+    } else {
+      state.streak = state.streak > 0 ? state.streak : 1;
+    }
+    state.lastWorkoutDate = today;
+    saveState();
+  }
+}
+
+// ──────────────────────────────────────────────
+// NUTRITION
+// ──────────────────────────────────────────────
+
+function renderNutrition() {
+  const container = document.getElementById('nutritionContainer');
+  const mealData = getTodayMeals();
+  container.innerHTML = '';
+
+  MEALS.forEach(meal => {
+    const done = !!mealData[meal.id];
+    const foodChecks = getMealFoods(meal.id);
+    const foodTags = meal.foods.map((f, i) => `
+      <div class="food-tag ${foodChecks[i] ? 'checked' : ''}" onclick="toggleFood('${meal.id}', ${i})">${f}</div>
+    `).join('');
+
+    container.innerHTML += `
+      <div class="meal-card">
+        <div class="meal-header">
+          <div class="meal-name">${meal.name}</div>
+          <button class="meal-done-btn ${done ? 'done' : ''}" onclick="toggleMeal('${meal.id}', ${meal.xp})">
+            ${done ? '✓ Done' : 'Mark Done'}
+          </button>
+        </div>
+        <div class="meal-foods" id="foods_${meal.id}">${foodTags}</div>
+      </div>
+    `;
+  });
+
+  // Water
+  renderWater();
+}
+
+function toggleFood(mealId, idx) {
+  const cur = getMealFoods(mealId);
+  setMealFood(mealId, idx, !cur[idx]);
+  renderNutrition();
+}
+
+function toggleMeal(mealId, xp) {
+  const mealData = getTodayMeals();
+  const wasDone = !!mealData[mealId];
+  if (!wasDone) {
+    setMealDone(mealId, true);
+    addXP(xp, 'Meal logged');
+  } else {
+    setMealDone(mealId, false);
+    state.totalXP = Math.max(0, state.totalXP - xp);
+    state.level = getLevelForXP(state.totalXP);
+    saveState();
+    updateXPBar();
+  }
+  renderNutrition();
+}
+
+function renderWater() {
+  const count = getWater();
+  const cupsEl = document.getElementById('waterCups');
+  const countEl = document.getElementById('waterCount');
+  cupsEl.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const filled = i < count;
+    cupsEl.innerHTML += `<div class="water-cup ${filled ? 'filled' : ''}" onclick="tapWater(${i})" title="Glass ${i+1}">💧</div>`;
+  }
+  countEl.textContent = count;
+}
+
+function tapWater(idx) {
+  const count = getWater();
+  const newCount = idx < count ? idx : idx + 1;
+  setWater(newCount);
+  if (newCount === 12) addXP(15, '3L water goal hit! 💧');
+  renderWater();
+}
+
+// ──────────────────────────────────────────────
+// PROGRESS
+// ──────────────────────────────────────────────
+
+function renderProgress() {
+  document.getElementById('statWorkouts').textContent = state.workoutsCompleted || 0;
+  document.getElementById('statXP').textContent = state.totalXP;
+  document.getElementById('statStreak').textContent = state.streak;
+  document.getElementById('statLevel').textContent = state.level;
+  updateXPBar();
+
+  const guide = document.getElementById('exerciseGuide');
+  guide.innerHTML = '';
+  EXERCISES.forEach(sec => {
+    guide.innerHTML += `<div class="quest-section-label">${sec.section}</div>`;
+    sec.exercises.forEach(ex => {
+      guide.innerHTML += `
+        <div class="meal-card" style="margin-bottom:10px;">
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${ex.name}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${ex.sets} sets × ${ex.reps}</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">${ex.tip}</div>
+        </div>
+      `;
+    });
+  });
+}
+
+function resetAll() {
+  localStorage.removeItem('monkeyfit_v2');
+  state = loadState();
+  renderToday();
+  showToast('Progress reset', '🗑️');
+}
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+
+checkDailyReset();
+updateXPBar();
+renderToday();
+</script>
+</body>
+</html>
